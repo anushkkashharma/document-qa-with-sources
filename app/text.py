@@ -26,7 +26,8 @@ STOPWORDS = frozenset(
     some such than that the their theirs them themselves then there these they this those through to too under
     until up us very via was wasn we were weren what whats when where whether which while who whom whose why will
     with within without won would wouldn you your yours yourself yourselves s t ll re ve d m
-    tell know find anyone someone something thing things way ok okay hi hello thanks thank
+    tell know find anyone someone something thing things way ok okay hi hello thanks thank many much
+    happen happens happened take takes taking go goes going want wants make makes made put give gives say says said
     """.split()
 )
 
@@ -82,6 +83,23 @@ def synonym_map() -> dict[str, frozenset[str]]:
 
 def expand(term: str) -> frozenset[str]:
     return synonym_map().get(term, frozenset())
+
+
+@lru_cache(maxsize=1)
+def _synonym_words() -> dict[str, frozenset[str]]:
+    """stem -> surface words of its synonyms (what we send to the full-text engine)."""
+    mapping: dict[str, set[str]] = {}
+    if not _SYNONYM_FILE.exists():
+        return {}
+    for line in _SYNONYM_FILE.read_text(encoding="utf-8").splitlines():
+        words = tokenize(line.split("#", 1)[0])
+        for w in words:
+            mapping.setdefault(stem(w), set()).update(x for x in words if stem(x) != stem(w))
+    return {k: frozenset(v) for k, v in mapping.items()}
+
+
+def synonym_words(term: str) -> frozenset[str]:
+    return _synonym_words().get(term, frozenset())
 
 
 # --------------------------------------------------------------------------- sentences

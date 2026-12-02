@@ -10,13 +10,14 @@ laptop notebook computer device machine
 password passphrase passcode
 mfa 2fa multifactor authenticator
 delete remove erase purge destroy dispose wipe
-keep retain retention store preserve hold
+keep kept retain retained retention store stored preserve
 lost stolen missing lose theft
 report notify inform contact alert raise
 incident breach compromise
 start begin commence
 change rotate reset renew
 allowed permitted approved authorised authorized
+required mandatory compulsory obligatory
 prohibited forbidden banned disallowed
 employee staff worker personnel
 manager supervisor lead
