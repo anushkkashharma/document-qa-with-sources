@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Policy Q&amp;A</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f4e5f'/><path d='M9 10h14M9 16h14M9 22h8' stroke='white' stroke-width='2.5' stroke-linecap='round'/></svg>">
+</head>
+<body>
+  <!-- Login -->
+  <main id="login-view" class="login" hidden>
+    <form id="login-form" class="login-card" autocomplete="on">
+      <div class="brand brand-lg"><span class="logo" aria-hidden="true"></span><span>Policy Q&amp;A</span></div>
+      <p class="muted">Sign in to search your team's policies and procedures.</p>
+      <label>Username <input name="username" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button class="btn primary" type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <!-- App -->
+  <div id="app-view" hidden>
+    <header class="topbar">
+      <div class="brand"><span class="logo" aria-hidden="true"></span><span>Policy Q&amp;A</span></div>
+      <span class="tagline">Answers from your documents - always with the passage they came from</span>
+      <div class="topbar-right">
+        <span id="live" class="live" title="Document status updates live"><span class="dot"></span><span id="live-text">Connecting…</span></span>
+        <span id="who" class="muted"></span>
+        <button id="logout" class="btn ghost small" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- Ask -->
+      <section class="panel ask" aria-labelledby="ask-title">
+        <h2 id="ask-title">Ask a question</h2>
+        <form id="ask-form" class="ask-form">
+          <input id="question" name="question" maxlength="1000" autocomplete="off"
+                 placeholder="e.g. How long do we keep email?" aria-label="Your question">
+          <button class="btn primary" type="submit" id="ask-btn">Ask</button>
+        </form>
+        <div id="examples" class="examples" aria-label="Example questions"></div>
+        <div id="result" class="result" aria-live="polite"></div>
+      </section>
+
+      <!-- Documents -->
+      <section class="panel docs" aria-labelledby="docs-title">
+        <div class="panel-head">
+          <h2 id="docs-title">Documents</h2>
+          <span id="doc-count" class="muted"></span>
+        </div>
+        <label id="dropzone" class="dropzone" tabindex="0">
+          <input id="file-input" type="file" multiple accept=".pdf,.md,.markdown,.txt" hidden>
+          <strong>Drop PDF or Markdown files here</strong>
+          <span class="muted">or click to browse · re-upload a file to replace it with the new version</span>
+        </label>
+        <ul id="upload-log" class="upload-log"></ul>
+        <ul id="doc-list" class="doc-list"></ul>
+        <p id="doc-empty" class="empty muted" hidden>No documents yet. Upload a few policies to get started.</p>
+      </section>
+    </div>
+  </div>
+
+  <template id="tpl-source">
+    <article class="source">
+      <header>
+        <span class="num"></span>
+        <div class="src-meta">
+          <a class="doc-name" target="_blank" rel="noopener"></a>
+          <span class="loc"></span>
+        </div>
+        <span class="ver"></span>
+      </header>
+      <div class="quote-box"></div>
+    </article>
+  </template>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

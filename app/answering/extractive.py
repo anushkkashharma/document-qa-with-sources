@@ -63,6 +63,8 @@ class Answerer(Protocol):
 
 def location_label(page: int | None, section: str | None, line: int | None, title: str | None) -> str:
     parts = []
+    if section and title and section.startswith(title + " › "):
+        section = section[len(title) + 3:]  # "Policy › Scope" -> "Scope"
     if page is not None:
         parts.append(f"Page {page}")
     if section and section != title:
