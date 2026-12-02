@@ -7,6 +7,7 @@ single ``BEGIN IMMEDIATE`` transaction.
 """
 from __future__ import annotations
 
+import os
 import sqlite3
 import time
 from contextlib import contextmanager
@@ -96,11 +97,18 @@ INSERT OR IGNORE INTO meta(key, value) VALUES ('status_seq', 0), ('index_gen', 0
 """
 
 
+_JOURNAL_MODE = os.getenv("SQLITE_JOURNAL_MODE", "WAL").upper()
+if _JOURNAL_MODE not in {"WAL", "DELETE", "TRUNCATE"}:
+    raise ValueError("SQLITE_JOURNAL_MODE must be WAL, DELETE or TRUNCATE")
+
+
 def connect(db_path: Path) -> sqlite3.Connection:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(db_path), timeout=30, isolation_level=None, check_same_thread=False)
     conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA journal_mode=WAL")
+    # WAL lets readers and the writer work at the same time. On network file shares
+    # (e.g. Azure Files) set SQLITE_JOURNAL_MODE=DELETE, which only needs file locks.
+    conn.execute(f"PRAGMA journal_mode={_JOURNAL_MODE}")
     conn.execute("PRAGMA synchronous=NORMAL")
     conn.execute("PRAGMA foreign_keys=ON")
     conn.execute("PRAGMA busy_timeout=30000")

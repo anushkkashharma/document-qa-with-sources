@@ -55,6 +55,7 @@ class Settings:
     worker_poll_s: float = field(default_factory=lambda: _float("WORKER_POLL_SECONDS", 0.5))
 
     # --- Uploads --------------------------------------------------------------
+    seed_samples: bool = field(default_factory=lambda: _bool("SEED_SAMPLES", False))
     max_upload_mb: int = field(default_factory=lambda: _int("MAX_UPLOAD_MB", 25))
 
     # --- Basic login ----------------------------------------------------------

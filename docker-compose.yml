@@ -1,0 +1,48 @@
+# One command:  docker compose up --build      ->  http://localhost:8000  (admin / admin)
+# More indexing workers:  docker compose up --build --scale worker=3
+# Settings: copy .env.example to .env and edit; compose reads .env automatically.
+x-settings: &settings
+  AUTH_ENABLED: ${AUTH_ENABLED:-true}
+  AUTH_USERNAME: ${AUTH_USERNAME:-admin}
+  AUTH_PASSWORD: ${AUTH_PASSWORD:-admin}
+  SECRET_KEY: ${SECRET_KEY:-dev-only-change-me}
+  RETRIEVER: ${RETRIEVER:-fts5}
+  ANSWERER: ${ANSWERER:-extractive}
+  MIN_COVERAGE: ${MIN_COVERAGE:-0.6}
+  MIN_MATCHED_TERMS: ${MIN_MATCHED_TERMS:-2}
+  LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+  LLM_MODEL: ${LLM_MODEL:-llama3.1}
+  LLM_API_KEY: ${LLM_API_KEY:-}
+  JOB_LEASE_SECONDS: ${JOB_LEASE_SECONDS:-30}
+  MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-25}
+
+services:
+  api:
+    build: .
+    image: docqa:local
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      <<: *settings
+      SEED_SAMPLES: ${SEED_SAMPLES:-true}
+    volumes:
+      - docqa-data:/data
+    restart: unless-stopped
+
+  worker:
+    build: .
+    image: docqa:local
+    command: ["python", "-m", "app.worker"]
+    environment: *settings
+    volumes:
+      - docqa-data:/data
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped   # a crashed worker comes back and resumes leased jobs
+    stop_grace_period: 30s    # SIGTERM lets the current document finish first
+    healthcheck:
+      disable: true
+
+volumes:
+  docqa-data:

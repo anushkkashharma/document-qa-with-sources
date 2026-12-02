@@ -43,6 +43,25 @@ class LoginRequest(BaseModel):
     password: str
 
 
+SAMPLES_DIR = Path(__file__).resolve().parents[1] / "samples"
+
+
+def _seed_samples(settings: Settings, blobs: BlobStore) -> None:
+    """First start only: queue the bundled sample policies so there is something to ask about."""
+    conn = connect(settings.db_path)
+    try:
+        if conn.execute("SELECT COUNT(*) FROM documents").fetchone()[0] or not SAMPLES_DIR.is_dir():
+            return
+        service = DocumentService(conn, settings, blobs)
+        for f in sorted(SAMPLES_DIR.iterdir()):
+            if f.is_file() and f.suffix in (".pdf", ".md") and "question" not in f.name:
+                with open(f, "rb") as fh:
+                    service.upload(f.name, fh)
+        log.info("Queued the sample documents for indexing")
+    finally:
+        conn.close()
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     """App factory: ``uvicorn app.api:create_app --factory``."""
     logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"),
@@ -57,6 +76,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.blobs = BlobStore(settings.blob_dir, settings.tmp_dir)
     app.state.engine = make_engine(settings)
+    if settings.seed_samples:
+        _seed_samples(settings, app.state.blobs)
 
     def get_conn() -> Iterator[sqlite3.Connection]:
         conn = connect(settings.db_path)
