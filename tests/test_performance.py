@@ -7,7 +7,7 @@ import time
 
 from scripts.generate_corpus import generate
 
-from .conftest import ROOT, SAMPLES
+from .conftest import ROOT
 
 QUESTIONS = [
     "What is the minimum password length?", "How long do we keep email?", "Who leads a SEV-1 incident?",

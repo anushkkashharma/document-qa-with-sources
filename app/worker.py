@@ -26,7 +26,6 @@ import socket
 import sqlite3
 import time
 import uuid
-from pathlib import Path
 
 from .config import Settings, get_settings
 from .db import bump, connect, init_db, now, write_tx
