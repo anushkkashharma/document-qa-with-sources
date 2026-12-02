@@ -15,6 +15,7 @@ here, in plain code with tunable thresholds. No model is involved:
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from ..config import Settings
@@ -25,6 +26,7 @@ from .query import QueryTerm
 STRENGTH_EXACT, STRENGTH_HEADER, STRENGTH_SYNONYM, STRENGTH_HEADER_SYN = 1.0, 0.9, 0.8, 0.7
 STRENGTH_CONTEXT, STRENGTH_CONTEXT_SYN, STRENGTH_SCATTERED_PHRASE = 0.5, 0.4, 0.3
 IN_UNIT = 0.7  # strengths at or above this count as "found in the passage itself"
+_INTENT_PHRASE = re.compile(r"\bhow (?:long|often|quickly|soon|fast|far)\b")
 _PRONOUN_START = ("they ", "this ", "these ", "it ", "those ", "such ", "that ")
 
 
@@ -57,7 +59,7 @@ class Decision:
 
 def term_weight(term: QueryTerm, idf: dict[str, float], max_idf: float) -> float:
     w = max((idf.get(s, max_idf) for s in term.stems), default=max_idf)
-    return max(w, 0.25)
+    return max(w, 0.25) * term.factor
 
 
 def _table_header(context: str) -> str:
@@ -89,7 +91,8 @@ def score_candidates(terms: list[QueryTerm], result: SearchResult) -> list[Candi
                 # passage we score (and quote) is both sentences together.
                 start, line = hit.units[idx - 1][0], hit.units[idx - 1][2] or line
                 quote = hit.text[start:end]
-            tokens = [stem(t) for t in tokenize(quote)]
+            # "how long" in a document is not evidence of a length or duration.
+            tokens = [stem(t) for t in tokenize(_INTENT_PHRASE.sub(" ", quote.lower()))]
             unit_set = set(tokens)
             bigrams = set(zip(tokens, tokens[1:]))
             row = kind == "row"
@@ -98,7 +101,10 @@ def score_candidates(terms: list[QueryTerm], result: SearchResult) -> list[Candi
             for t in terms:
                 s = _strength(t, unit_set, bigrams, header_set if row else set(), ctx_set)
                 got += weights[t.key] * s
-                (matched if s >= IN_UNIT else missing).append(" ".join(t.words))
+                if s >= IN_UNIT:
+                    matched.append(" ".join(t.words))
+                elif not t.is_weak:
+                    missing.append(" ".join(t.words))
                 if t.is_phrase and s < STRENGTH_EXACT:
                     exact_phrases = False
             coverage = got / total if total else 0.0
@@ -144,6 +150,10 @@ def _passes(c: Candidate, settings: Settings, n_terms: int) -> bool:
             and c.exact_phrases)
 
 
+def _strong_count(terms: list[QueryTerm]) -> int:
+    return max(1, sum(1 for t in terms if not t.is_weak))
+
+
 def verify_quote(c: Candidate) -> bool:
     """The quoted text must exist, character for character, in the stored source chunk."""
     q = c.quote
@@ -155,7 +165,7 @@ def decide(terms: list[QueryTerm], candidates: list[Candidate], settings: Settin
         return Decision(False, "The question has no searchable words.", None, [])
     if not candidates:
         return Decision(False, "No passage in the documents contains the key words of this question.", None, [])
-    n = len(terms)
+    n = _strong_count(terms)
     best = candidates[0]
     passing = [c for c in candidates if _passes(c, settings, n) and verify_quote(c)]
     if not passing:

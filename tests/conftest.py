@@ -7,7 +7,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLES = ROOT / "samples"
+SAMPLES = ROOT / "samples" / "own"          # our own test documents
+PROVIDED = ROOT / "samples"                  # the sample documents provided with the brief
 sys.path.insert(0, str(ROOT))
 
 from app.answering import make_engine  # noqa: E402

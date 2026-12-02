@@ -1,10 +1,12 @@
-"""Generate the sample PDF policies in samples/ (fictional organisation, no PII).
+"""Generate our own test PDFs (fictional organisation, no PII).
 
     python scripts/make_samples.py
 
-The Markdown samples are hand-written files already in samples/. The PDFs are
-generated so the repository contains their source, and so we can produce a
-"changed version" of a policy for the re-upload demo (samples/updated/).
+samples/            the sample documents provided with the brief (not generated)
+samples/own/        our own extra test set; its Markdown files are hand-written,
+                    its PDFs are generated here
+samples/updated/    a changed version of the provided remote-work policy, used to
+                    demonstrate clean replacement on re-upload (generated here)
 """
 from __future__ import annotations
 
@@ -17,7 +19,8 @@ from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "samples"
+OUT = ROOT / "samples" / "own"
+PROVIDED_UPDATED = ROOT / "samples" / "updated"
 
 PASSWORD = ("Password and MFA Policy", "Version 3.1 - Effective 1 March 2026 - Owner: IT Security", [
     ("1. Purpose", [
@@ -131,6 +134,31 @@ RETENTION = ("Data Retention Policy", "Version 1.4 - Effective 1 February 2026 -
 ])
 
 
+# Changed version of the provided remote-work policy (Northwind Analytics is the
+# fictional company used in the brief's samples). Changes: remote days 3 -> 2,
+# lost-device reporting 2 hours -> 1 hour.
+PROVIDED_REMOTE_V31 = ("Remote Work and VPN Policy", "Northwind Analytics Pty Ltd | Version 3.1 | Owner: IT Governance", [
+    ("1. Eligibility", [
+        "1.1 Employees may work remotely up to 2 days per week with line manager approval.",
+        "1.2 Contractors may work remotely only where their contract allows it.",
+    ]),
+    ("2. Equipment and network", [
+        "2.1 Remote work must be done on a company-managed laptop. Personal computers must not be used to access "
+        "internal systems.",
+        "2.2 The corporate VPN must be used whenever connecting from a public or shared Wi-Fi network.",
+    ]),
+    ("3. Lost or stolen devices", [
+        "3.1 A lost or stolen company device must be reported to the service desk within 1 hour of discovery.",
+        "3.2 The service desk will remotely lock and, if necessary, wipe the device.",
+    ]),
+    ("4. Working overseas", [
+        "4.1 Working from outside the country requires written approval from IT Governance at least 10 business "
+        "days before travel.",
+        "4.2 Approval is not granted for countries on the restricted-travel list maintained by Security.",
+    ]),
+])
+
+
 def build_pdf(path: Path, spec, footer: str = "Example Co. - Internal policy") -> None:
     title, subtitle, sections = spec
     styles = getSampleStyleSheet()
@@ -160,6 +188,9 @@ def main() -> None:
     build_pdf(OUT / "remote-work-and-vpn-policy.pdf", REMOTE_V1)
     build_pdf(OUT / "data-retention-policy.pdf", RETENTION)
     build_pdf(OUT / "updated" / "remote-work-and-vpn-policy.pdf", REMOTE_V2)
+    PROVIDED_UPDATED.mkdir(exist_ok=True)
+    build_pdf(PROVIDED_UPDATED / "remote-work-and-vpn-policy.pdf", PROVIDED_REMOTE_V31,
+              footer="Northwind Analytics - Internal")
     print("Wrote sample PDFs to", OUT, file=sys.stderr)
 
 

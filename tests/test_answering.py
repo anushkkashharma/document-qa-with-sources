@@ -11,7 +11,7 @@ from app.retrieval import make_retriever
 
 from .conftest import ROOT
 
-EVAL = json.loads((ROOT / "eval" / "questions.json").read_text())["questions"]
+EVAL = json.loads((ROOT / "eval" / "own-questions.json").read_text())["questions"]
 ANSWERABLE = [q for q in EVAL if q["expect_doc"]]
 UNANSWERABLE = [q for q in EVAL if not q["expect_doc"]]
 

@@ -4,11 +4,11 @@
 const $ = (sel) => document.querySelector(sel);
 
 const EXAMPLES = [
-  "What is the minimum password length?",
-  "How long do we keep email?",
-  "How quickly must I report a lost laptop?",
-  "What is the response time for a SEV-2 incident?",
-  "How many days of parental leave do I get?",
+  "How long must a password be?",
+  "How many days a week can I work from home?",
+  "How quickly must a P1 incident get a first response?",
+  "What is our policy on using personal USB drives?",
+  "What is the company's policy on parental leave?",
 ];
 
 // ------------------------------------------------------------------ helpers

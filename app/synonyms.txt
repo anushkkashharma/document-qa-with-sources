@@ -16,7 +16,7 @@ report notify inform contact alert raise
 incident breach compromise
 start begin commence
 change rotate reset renew
-allowed permitted approved authorised authorized
+allowed permitted authorised authorized
 required mandatory compulsory obligatory
 prohibited forbidden banned disallowed
 employee staff worker personnel
@@ -37,3 +37,7 @@ update patch upgrade
 encrypt encryption encrypted
 personal private byod own
 travel abroad overseas international
+usb removable flash thumbdrive
+drive drives storage stick
+replace replaced refresh refreshed
+phone mobile smartphone

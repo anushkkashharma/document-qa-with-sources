@@ -26,7 +26,7 @@ STOPWORDS = frozenset(
     some such than that the their theirs them themselves then there these they this those through to too under
     until up us very via was wasn we were weren what whats when where whether which while who whom whose why will
     with within without won would wouldn you your yours yourself yourselves s t ll re ve d m
-    tell know find anyone someone something thing things way ok okay hi hello thanks thank many much
+    tell know find anyone someone something thing things way ok okay hi hello thanks thank many much per
     happen happens happened take takes taking go goes going want wants make makes made put give gives say says said
     """.split()
 )

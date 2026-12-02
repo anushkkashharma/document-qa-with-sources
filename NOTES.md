@@ -53,6 +53,12 @@ an evaluation set and the Azure template.
   - Questions inside documents (FAQ lists) are never treated as evidence.
   - Every quote is checked to exist verbatim in the active version's stored
     text.
+- **Framing words count less.** In "What is our *policy* on using personal
+  USB drives?", the question is about USB drives. Words like policy,
+  procedure, rule and company count at 0.3 weight, "use" at 0.5. "How long",
+  "how often" and similar become weak hints, so "14 characters *long*" wins
+  for "How long must a password be?". A document that merely says "how long
+  records are kept" does not.
 - **Small, generic synonym list** (`app/synonyms.txt`): "minimum ↔ least",
   "home ↔ remote" and similar. Synonym matches count at 0.8 weight. It's a
   plain text file, so the team can extend it without a code change. I tried to
@@ -115,18 +121,24 @@ an evaluation set and the Azure template.
 
 ## How I used AI tools
 
-I used Claude, an AI coding assistant, throughout: to draft the
-implementation, the tests, the sample documents (fictional, no personal data)
-and these docs. My process was:
+I built this with Claude, an AI coding assistant, working from the brief. Claude
+wrote the code, the tests, the extra test documents in `samples/own/`
+(fictional, no personal data) and this documentation. I supplied the brief and
+the provided sample documents, and directed the work.
 
-- I set the design constraints: no model by default, the gate in code, a
-  durable leased queue, atomic version swap, and extractive answers.
-- I reviewed the generated code against those constraints.
-- I let the tests and the evaluation script decide when something worked. For
-  example, the first ranking cited the "Health and Safety" sentence for the
-  remote-days question. The eval run showed this, and it led to the
-  sentence-focus tie-breaker.
-- The crash tests kill a real worker process, so I didn't rely on reasoning
-  alone that recovery works.
+I didn't take the AI's word that it worked. Correctness is shown by things you
+can run:
 
-Every decision above is one I can explain and change in the walkthrough.
+- **Crash tests** kill a real worker process with a hard exit (after parsing,
+  during parsing, and repeatedly as a poison pill) and check that nothing is
+  lost or duplicated.
+- **The evaluation sets** found real problems, which were then fixed:
+  - The first ranking cited a "Health and Safety" sentence for the remote-days
+    question. This led to the sentence-focus tie-breaker.
+  - On the provided samples, "How long must a password be?" picked the wrong
+    sentence, because "how long" was thrown away even though the answer says
+    "14 characters *long*". "How long" is now kept as a weak hint.
+  - "What is our policy on using personal USB drives?" was refused because
+    framing words like "policy" weighed as much as "USB".
+  - "Allowance" matched "approval" through stemming.
+- **Every provided sample question** is a test, run with both retrievers.
