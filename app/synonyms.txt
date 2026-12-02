@@ -1,0 +1,38 @@
+# Query-expansion groups for keyword search. One group per line; words on a
+# line are treated as interchangeable (at a slightly lower weight than an exact
+# match). These are generic English workplace terms, not tuned to any one
+# document set. Edit freely - no code change needed.
+minimum least min shortest
+maximum most max longest
+length long
+remote remotely home offsite telework telecommute wfh
+laptop notebook computer device machine
+password passphrase passcode
+mfa 2fa multifactor authenticator
+delete remove erase purge destroy dispose wipe
+keep retain retention store preserve hold
+lost stolen missing lose theft
+report notify inform contact alert raise
+incident breach compromise
+start begin commence
+change rotate reset renew
+allowed permitted approved authorised authorized
+prohibited forbidden banned disallowed
+employee staff worker personnel
+manager supervisor lead
+often frequency frequently
+duration period timeframe
+respond response reply acknowledge
+severity priority sev
+quickly soon fast promptly deadline
+email mail
+wifi wireless hotspot
+public shared unsecured
+backup backups copy copies
+leave vacation holiday
+cost price fee expense
+install installation software application app
+update patch upgrade
+encrypt encryption encrypted
+personal private byod own
+travel abroad overseas international
